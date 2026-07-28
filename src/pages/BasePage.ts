@@ -1,4 +1,10 @@
-import { expect, Page, Locator } from '@playwright/test';
+import { expect, Page, Locator, Request, Response } from '@playwright/test';
+
+type URLMatcher = Parameters<Page['waitForURL']>[0];
+
+type ResponseMatcher = Parameters<Page['waitForResponse']>[0];
+
+type RequestMatcher = Parameters<Page['waitForRequest']>[0];
 
 export abstract class BasePage {
     protected abstract readonly path: string;
@@ -46,5 +52,17 @@ export abstract class BasePage {
         await expect(locator).toBeEnabled();
 
         await locator.uncheck();
+    }
+
+    protected async waitForURL(url: URLMatcher): Promise<void> {
+        await this.page.waitForURL(url);
+    }
+
+    protected async waitForResponse(response: ResponseMatcher): Promise<Response> {
+        return this.page.waitForResponse(response);
+    }
+
+    protected async waitForRequest(request: RequestMatcher): Promise<Request> {
+        return this.page.waitForRequest(request);
     }
 }
